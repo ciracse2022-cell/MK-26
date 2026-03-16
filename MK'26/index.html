@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MINDKRAFT'26 | Dept of CSE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--black:#0a0a0a;--charcoal:#1a1a1a;--dark:#222;--grey:#555;--ash:#888;--dark-ash:#6a6a6a;--light:#ccc;--white:#f0f0f0;--border:rgba(255,255,255,0.06)}
+        html{scroll-behavior:smooth}
+        body{font-family:'Inter',sans-serif;background:var(--black);color:var(--white);overflow-x:hidden}
+        ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--black)}::-webkit-scrollbar-thumb{background:#333;border-radius:2px}
+
+        /* NAV */
+        .nav{position:fixed;top:0;left:0;width:100%;z-index:1000;padding:18px 50px;display:flex;justify-content:space-between;align-items:center;background:rgba(10,10,10,0.9);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+        .nav-logo{font-family:'Orbitron';font-size:1rem;font-weight:700;letter-spacing:4px;color:var(--light)}
+        .nav-logo em{font-style:normal;font-weight:400;color:var(--grey)}
+        .nav-links{display:flex;gap:32px}
+        .nav-links a{color:var(--ash);text-decoration:none;font-size:.7rem;font-weight:500;letter-spacing:2px;text-transform:uppercase;transition:color .3s}
+        .nav-links a:hover{color:var(--light)}
+        .nav-dept{font-size:.6rem;color:var(--grey);letter-spacing:1.5px;text-transform:uppercase}
+        .mob-btn{display:none;background:none;border:1px solid var(--border);color:var(--ash);padding:7px 14px;font-size:.65rem;cursor:pointer;font-family:'Orbitron';letter-spacing:2px}
+        .mob-nav{display:none;position:fixed;inset:0;background:rgba(10,10,10,0.97);backdrop-filter:blur(20px);z-index:5000;flex-direction:column;align-items:center;justify-content:center;gap:28px}
+        .mob-nav.active{display:flex}
+        .mob-nav a{font-family:'Orbitron';font-size:1.2rem;font-weight:700;color:var(--white);text-decoration:none;letter-spacing:4px}
+        .mob-nav .x-btn{position:absolute;top:18px;right:24px;background:none;border:1px solid var(--border);color:var(--white);font-size:1.3rem;width:38px;height:38px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+
+        /* ===== HERO ===== */
+        .hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;gap:40px;padding:80px 20px 40px}
+
+        /* Background video - fixed, covers all pages */
+        .bg-video{position:fixed;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:.12;pointer-events:none;z-index:0}
+        /* Dark overlay on hero */
+        .hero::before{content:'';position:absolute;inset:0;background:rgba(10,10,10,0.4);z-index:1;pointer-events:none}
+
+        .hero-tag{font-size:.65rem;letter-spacing:6px;text-transform:uppercase;color:var(--grey);font-weight:500;z-index:2}
+
+        .hero-title{
+            font-family:'Orbitron';font-weight:900;
+            font-size:clamp(3rem,10vw,9rem);
+            line-height:1;letter-spacing:clamp(4px,1.5vw,14px);
+            text-align:center;white-space:nowrap;
+            position:relative;z-index:2;
+            background:linear-gradient(90deg,#f0ece4 0%,#c8c0b0 40%,#888 70%,#666 100%);
+            -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+            background-clip:text;
+        }
+
+        .hero-sub{font-size:.8rem;color:var(--grey);letter-spacing:3px;text-align:center;z-index:2;position:relative}
+
+        /* ===== SPINNING CIRCLE BUTTON ===== */
+        .circle-btn{position:relative;width:160px;height:160px;z-index:2}
+
+        /* Rotating text ring */
+        .circle-text{position:absolute;inset:0;animation:spinText 12s linear infinite}
+        @keyframes spinText{to{transform:rotate(360deg)}}
+        .circle-text svg{width:100%;height:100%}
+        .circle-text text{font-family:'Orbitron';font-size:11.5px;font-weight:700;letter-spacing:5px;text-transform:uppercase;fill:var(--ash)}
+
+        /* Center button */
+        .circle-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:90px;height:90px;border-radius:50%;background:var(--charcoal);border:1.5px solid var(--ash);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .4s;text-decoration:none;z-index:3}
+        .circle-center:hover{background:var(--white);transform:translate(-50%,-50%) scale(1.05)}
+        .circle-center span{font-family:'Orbitron';font-size:.55rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--ash);transition:color .4s;text-align:center;line-height:1.4}
+        .circle-center:hover span{color:var(--black)}
+
+        /* Outer ring decoration */
+        .circle-btn::before{content:'';position:absolute;inset:-8px;border-radius:50%;border:1px solid rgba(150,150,150,0.15)}
+        .circle-btn::after{content:'';position:absolute;inset:-16px;border-radius:50%;border:1px dashed rgba(150,150,150,0.08)}
+
+        .scroll-ind{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px}
+        .scroll-ind span{font-size:.55rem;letter-spacing:4px;text-transform:uppercase;color:var(--grey)}
+        .scroll-arr{width:14px;height:14px;border-right:1px solid var(--grey);border-bottom:1px solid var(--grey);transform:rotate(45deg);animation:sBounce 2s infinite}
+        @keyframes sBounce{0%,100%{transform:rotate(45deg) translate(0,0);opacity:.3}50%{transform:rotate(45deg) translate(4px,4px);opacity:.8}}
+
+        /* ===== EVENTS - PORTFOLIO CARDS ===== */
+        .events-sec{position:relative;z-index:10;padding:100px 0 60px}
+        .ev-header{padding:0 50px;margin-bottom:60px;text-align:center}
+        .ev-header .tag{font-size:.6rem;letter-spacing:5px;text-transform:uppercase;color:var(--ash);font-weight:600;margin-bottom:10px}
+        .ev-header h2{font-family:'Orbitron';font-size:clamp(1.2rem,3vw,2rem);font-weight:700;letter-spacing:3px;color:var(--white)}
+        .ev-list{max-width:920px;margin:0 auto;padding:0 40px;display:flex;flex-direction:column;gap:50px}
+
+        /* Ticket card */
+        .ticket{position:relative;opacity:0;transform:translateY(35px);transition:all .8s ease;display:flex;border-radius:16px;overflow:hidden;box-shadow:0 12px 50px rgba(0,0,0,.45);min-height:260px}
+        .ticket.on{opacity:1;transform:translateY(0)}
+        .ticket:hover{transform:translateY(-4px);box-shadow:0 20px 60px rgba(0,0,0,.55)}
+
+        .ticket .ev-num{position:absolute;left:-34px;bottom:14px;font-family:'Orbitron';font-size:.6rem;font-weight:700;color:var(--grey);letter-spacing:2px}
+
+        /* Left: image section */
+        .ticket-img{flex:0 0 42%;position:relative;background-size:cover;background-position:center;overflow:hidden}
+        .ticket-img::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 50%,var(--tk-bg,#1a1a1a) 100%)}
+
+        /* Perforated divider */
+        .ticket-perf{flex:0 0 20px;position:relative;background:var(--tk-bg,#1a1a1a);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2}
+        .ticket-perf::before{content:'';position:absolute;top:-14px;width:28px;height:28px;border-radius:50%;background:var(--black);border:1px solid rgba(255,255,255,.04)}
+        .ticket-perf::after{content:'';position:absolute;bottom:-14px;width:28px;height:28px;border-radius:50%;background:var(--black);border:1px solid rgba(255,255,255,.04)}
+        .perf-dots{display:flex;flex-direction:column;gap:8px}
+        .perf-dot{width:4px;height:4px;border-radius:50%;background:var(--tk-perf,rgba(255,255,255,.2))}
+
+        /* Right: info section */
+        .ticket-info{flex:1;background:var(--tk-bg,#1a1a1a);padding:32px 30px;display:flex;flex-direction:column;justify-content:center;position:relative}
+        .ticket-info h3{font-family:'Orbitron';font-size:clamp(1.1rem,2.5vw,1.5rem);font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--tk-text,#f0f0f0);margin-bottom:5px}
+        .ticket-info .ev-tagline{font-size:.75rem;font-style:italic;color:var(--tk-sub,#888);margin-bottom:18px}
+        .ev-meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+        .ev-meta-item{display:flex;align-items:center;gap:6px;font-size:.7rem;color:var(--tk-text,#ccc);background:var(--tk-pill,rgba(255,255,255,.04));padding:6px 12px;border-radius:4px;border:1px solid var(--tk-pill-border,rgba(255,255,255,.05))}
+
+        /* Per-ticket color themes */
+        /* .01 Crypto Crime - deep navy blue */
+        .ticket.tk-crypto{--tk-bg:#0e1a2e;--tk-text:#c8d8e8;--tk-sub:#6888a8;--tk-pill:rgba(100,160,220,.08);--tk-pill-border:rgba(100,160,220,.12);--tk-perf:rgba(100,160,220,.35)}
+        /* .02 Bot-A-Thon - cool silver grey */
+        .ticket.tk-bot{--tk-bg:#f5f5f0;--tk-text:#111;--tk-sub:#555;--tk-pill:rgba(0,0,0,.05);--tk-pill-border:rgba(0,0,0,.1);--tk-perf:rgba(0,0,0,.25)}
+        /* .03 The Last Gate - dark reddish brown */
+        .ticket.tk-gate{--tk-bg:#1a0e0e;--tk-text:#e0c8c0;--tk-sub:#8a5a50;--tk-pill:rgba(160,70,60,.08);--tk-pill-border:rgba(160,70,60,.12);--tk-perf:rgba(200,80,60,.35)}
+        /* .04 Profile Forge - warm beige/paper */
+        .ticket.tk-profile{--tk-bg:#d4c8b0;--tk-text:#2a2218;--tk-sub:#6a5e48;--tk-pill:rgba(60,50,30,.08);--tk-pill-border:rgba(60,50,30,.15);--tk-perf:rgba(80,70,50,.35)}
+        /* .05 Anime AI - dark burnt orange */
+        .ticket.tk-anime{--tk-bg:#1e1208;--tk-text:#e8d0a0;--tk-sub:#a08050;--tk-pill:rgba(200,150,60,.08);--tk-pill-border:rgba(200,150,60,.12);--tk-perf:rgba(220,170,80,.35)}
+        /* .06 IoT Inferno - light warm grey */
+        .ticket.tk-iot{--tk-bg:#d8d2c8;--tk-text:#1a1a18;--tk-sub:#5a5850;--tk-pill:rgba(40,40,30,.06);--tk-pill-border:rgba(40,40,30,.12);--tk-perf:rgba(60,60,50,.35)}
+        /* .07 Hashes Over Roses - dark teal/emerald */
+        .ticket.tk-hashes{--tk-bg:#0a1a18;--tk-text:#b0d8c8;--tk-sub:#508878;--tk-pill:rgba(80,180,140,.08);--tk-pill-border:rgba(80,180,140,.12);--tk-perf:rgba(80,200,150,.35)}
+        .ev-meta-item .ic{font-size:.8rem;opacity:.5}
+        .ev-fee-row{display:flex;align-items:center;gap:14px}
+        .ev-fee{font-family:'Space Grotesk';font-size:.85rem;font-weight:700;color:var(--tk-text,#ccc);padding:8px 20px;background:var(--tk-pill,rgba(200,200,200,.08));border:1px solid var(--tk-pill-border,rgba(200,200,200,.18));border-radius:4px}
+        .ev-reg{font-size:.65rem;color:var(--tk-sub,#888);letter-spacing:2px;text-transform:uppercase;text-decoration:none;transition:color .3s;display:flex;align-items:center;gap:6px}
+        .ev-reg:hover{color:var(--tk-text,#ccc)}
+        .ev-reg::after{content:'>';font-family:monospace;display:inline-block;transition:transform .3s}
+        .ev-reg:hover::after{transform:translateX(4px)}
+
+        /* Barcode decoration */
+        .ticket-barcode{position:absolute;bottom:12px;right:14px;display:flex;gap:2px;opacity:.2}
+        .barcode-line{width:2px;border-radius:1px;background:var(--tk-sub,#888)}
+
+        /* Ticket number on right */
+        .ticket-serial{position:absolute;top:14px;right:16px;font-family:'Orbitron';font-size:.5rem;color:var(--tk-sub,#555);letter-spacing:2px;writing-mode:vertical-rl;text-orientation:mixed}
+
+        /* ABOUT */
+        .about-sec{position:relative;z-index:10;padding:120px 50px;border-top:1px solid var(--border)}
+        .about-box{max-width:820px;margin:0 auto;text-align:center}
+        .about-box .tag{font-size:.6rem;letter-spacing:5px;text-transform:uppercase;color:var(--ash);font-weight:600;margin-bottom:14px}
+        .about-box h2{font-family:'Orbitron';font-size:clamp(1.2rem,3vw,1.8rem);font-weight:700;letter-spacing:3px;margin-bottom:20px;color:var(--white)}
+        .about-box p{font-size:.88rem;color:var(--ash);line-height:1.9;margin-bottom:44px}
+        .stats{display:flex;justify-content:center;gap:64px}
+        .st-val{font-family:'Orbitron';font-size:2.2rem;font-weight:900;color:var(--light)}
+        .st-lbl{font-size:.6rem;color:var(--grey);letter-spacing:3px;text-transform:uppercase;margin-top:6px}
+
+        /* SCHEDULE */
+        .sched-sec{position:relative;z-index:10;padding:120px 50px;border-top:1px solid var(--border)}
+        .sched-hdr{text-align:center;margin-bottom:50px}
+        .sched-hdr .tag{font-size:.6rem;letter-spacing:5px;text-transform:uppercase;color:var(--ash);font-weight:600;margin-bottom:10px}
+        .sched-hdr h2{font-family:'Orbitron';font-size:clamp(1.2rem,3vw,1.8rem);font-weight:700;letter-spacing:3px;color:var(--white)}
+        .sched-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;max-width:1000px;margin:0 auto}
+        .day-card{background:var(--charcoal);border:1px solid var(--border);border-radius:8px;padding:30px;transition:all .4s}
+        .day-card:hover{border-color:rgba(200,200,200,0.12);box-shadow:0 0 40px rgba(0,0,0,.3)}
+        .day-lbl{font-family:'Orbitron';font-size:.6rem;letter-spacing:3px;text-transform:uppercase;color:var(--light);margin-bottom:3px;font-weight:600}
+        .day-dt{font-family:'Space Grotesk';font-size:1.2rem;font-weight:700;margin-bottom:22px;color:var(--light)}
+        .si{display:flex;gap:16px;padding:13px 0;border-bottom:1px solid var(--border);transition:padding-left .3s}
+        .si:last-child{border-bottom:none}.si:hover{padding-left:6px}
+        .si-time{font-family:'Orbitron';font-size:.6rem;color:var(--light);min-width:68px;padding-top:3px;font-weight:600}
+        .si-info h4{font-family:'Space Grotesk';font-size:.85rem;font-weight:600;margin-bottom:2px;color:var(--light)}
+        .si-info p{font-size:.68rem;color:var(--grey)}
+
+        /* FOOTER */
+        .footer{position:relative;z-index:10;padding:50px 50px 24px;border-top:1px solid var(--border)}
+        .ft-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:40px}
+        .ft-brand .ft-logo{font-family:'Orbitron';font-size:1rem;font-weight:800;letter-spacing:4px;margin-bottom:8px;color:var(--light)}
+        .ft-brand p{font-size:.7rem;color:var(--grey);max-width:260px;line-height:1.7}
+        .ft-cols{display:flex;gap:50px}
+        .ft-col h4{font-family:'Orbitron';font-size:.6rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;color:var(--white)}
+        .ft-col ul{list-style:none}.ft-col li{margin-bottom:8px}
+        .ft-col a{color:var(--grey);text-decoration:none;font-size:.7rem;transition:color .3s}.ft-col a:hover{color:var(--light)}
+        .ft-bot{display:flex;justify-content:space-between;padding-top:20px;border-top:1px solid var(--border)}
+        .ft-bot p{font-size:.6rem;color:#444}
+
+        .rv{opacity:0;transform:translateY(28px);transition:all .8s ease}.rv.on{opacity:1;transform:translateY(0)}
+
+        /* RESPONSIVE */
+        @media(max-width:1024px){.sched-grid{grid-template-columns:1fr}.ev-list{max-width:100%;padding:0 30px}}
+        /* ===== MOBILE HERO - MELTDOWN POSTER STYLE ===== */
+        .mob-hero{display:none}
+
+        @media(max-width:768px){
+            .nav{padding:12px 16px}.nav-logo{font-size:.85rem}.nav-links,.nav-dept{display:none}.mob-btn{display:block}
+
+            /* Hide desktop hero, show mobile hero */
+            .hero{display:none!important}
+            .mob-hero{
+                display:flex;
+                min-height:100vh;min-height:100dvh;
+                position:relative;z-index:10;
+                background:var(--black);
+                background-image:url('home-bg.png');
+                background-size:cover;
+                background-position:center;
+                overflow:hidden;
+                flex-direction:column;
+                padding:0;
+            }
+
+            /* HUD frame */
+            .mh-frame{
+                position:absolute;top:70px;right:16px;bottom:80px;left:60px;
+                border:1px solid rgba(255,255,255,.08);border-radius:12px;
+                pointer-events:none;z-index:2;
+            }
+            .mh-frame::before{content:'';position:absolute;top:-1px;left:30px;width:60px;height:3px;background:var(--black)}
+            .mh-frame::after{content:'';position:absolute;bottom:-1px;right:30px;width:60px;height:3px;background:var(--black)}
+
+            /* Corner brackets */
+            .mh-corner{position:absolute;width:14px;height:14px;z-index:3}
+            .mh-corner.tl{top:66px;left:56px;border-top:2px solid rgba(255,255,255,.2);border-left:2px solid rgba(255,255,255,.2)}
+            .mh-corner.tr{top:66px;right:12px;border-top:2px solid rgba(255,255,255,.2);border-right:2px solid rgba(255,255,255,.2)}
+            .mh-corner.bl{bottom:76px;left:56px;border-bottom:2px solid rgba(255,255,255,.2);border-left:2px solid rgba(255,255,255,.2)}
+            .mh-corner.br{bottom:76px;right:12px;border-bottom:2px solid rgba(255,255,255,.2);border-right:2px solid rgba(255,255,255,.2)}
+
+            /* Vertical title on left */
+            .mh-vtitle{
+                position:absolute;left:8px;top:50%;transform:translateY(-50%) rotate(180deg);
+                writing-mode:vertical-rl;text-orientation:mixed;
+                font-family:'Orbitron';font-size:2.8rem;font-weight:900;
+                letter-spacing:6px;text-transform:uppercase;
+                color:transparent;z-index:4;
+                -webkit-text-stroke:1.5px rgba(255,255,255,.25);
+                line-height:1;
+            }
+
+            /* Top left wireframe globe */
+            .mh-globe{
+                position:absolute;top:16px;left:12px;z-index:4;
+                width:36px;height:36px;
+                border:1.5px solid rgba(255,255,255,.15);
+                border-radius:50%;
+                display:flex;align-items:center;justify-content:center;
+            }
+            .mh-globe::before{content:'';width:36px;height:20px;border:1px solid rgba(255,255,255,.1);border-radius:50%;position:absolute}
+            .mh-globe::after{content:'';width:1px;height:36px;background:rgba(255,255,255,.1);position:absolute}
+
+            /* Top right status text */
+            .mh-status{
+                position:absolute;top:18px;right:16px;z-index:4;
+                text-align:right;
+            }
+            .mh-status .mh-bars{font-family:monospace;font-size:.6rem;color:rgba(255,255,255,.3);letter-spacing:2px;margin-bottom:2px}
+            .mh-status .mh-label{font-family:'Orbitron';font-size:.45rem;color:rgba(255,255,255,.25);letter-spacing:2px;text-transform:uppercase}
+
+            /* Center content */
+            .mh-center{
+                position:absolute;top:50%;left:60px;right:16px;
+                transform:translateY(-50%);z-index:5;
+                padding:0 20px;
+            }
+            .mh-center .mh-dept{font-size:.45rem;letter-spacing:4px;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:12px}
+            .mh-center .mh-title{font-family:'Orbitron';font-size:2rem;font-weight:900;letter-spacing:4px;color:var(--white);margin-bottom:8px;line-height:1.1}
+            .mh-center .mh-info{font-family:'Orbitron';font-size:.55rem;color:rgba(255,255,255,.35);letter-spacing:2px;margin-bottom:20px}
+
+            /* Status info block */
+            .mh-hud{
+                position:absolute;bottom:100px;right:20px;left:70px;z-index:5;
+            }
+            .mh-hud-line{font-family:'Orbitron';font-size:.4rem;color:rgba(255,255,255,.2);letter-spacing:1px;text-transform:uppercase;line-height:2;margin-bottom:2px}
+
+            /* Bottom dots */
+            .mh-dots{
+                position:absolute;bottom:90px;left:80px;z-index:5;
+                display:flex;gap:6px;align-items:center;
+            }
+            .mh-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1)}
+            .mh-dot.active{background:rgba(255,255,255,.25)}
+
+            /* Register CTA */
+            .mh-cta{
+                position:absolute;bottom:24px;left:50%;transform:translateX(-50%);z-index:5;
+                display:flex;align-items:center;gap:8px;
+                padding:10px 24px;
+                border:1px solid rgba(255,255,255,.1);border-radius:50px;
+                color:rgba(255,255,255,.5);
+                font-family:'Orbitron';font-size:.5rem;font-weight:600;letter-spacing:3px;text-transform:uppercase;
+                text-decoration:none;
+                transition:all .3s;
+            }
+            .mh-cta:hover{border-color:rgba(255,255,255,.3);color:rgba(255,255,255,.8)}
+
+            /* Wireframe diamond bottom-left */
+            .mh-diamond{
+                position:absolute;bottom:30px;left:14px;z-index:4;
+                width:24px;height:24px;
+                border:1.5px solid rgba(255,255,255,.12);
+                transform:rotate(45deg);
+            }
+            .mh-diamond::after{
+                content:'';position:absolute;inset:4px;
+                border:1px solid rgba(255,255,255,.08);
+            }
+            .events-sec{padding:60px 0 40px}.ev-header{padding:0 16px;margin-bottom:30px}
+            .ev-list{padding:0 16px;gap:36px}
+            .ticket{flex-direction:column;min-height:auto}
+            .ticket-img{flex:0 0 180px;min-height:180px}
+            .ticket-img::after{background:linear-gradient(180deg,transparent 50%,var(--charcoal) 100%)}
+            .ticket-perf{flex-direction:row;flex:0 0 16px;height:16px;width:100%}
+            .ticket-perf::before{top:50%;left:-12px;transform:translateY(-50%);width:24px;height:24px}
+            .ticket-perf::after{top:50%;right:-12px;left:auto;bottom:auto;transform:translateY(-50%);width:24px;height:24px}
+            .perf-dots{flex-direction:row}
+            .ticket-info{padding:22px 18px}
+            .ticket-info h3{font-size:1rem;letter-spacing:2px}
+            .ticket-info .ev-tagline{font-size:.68rem;margin-bottom:12px}
+            .ev-meta{gap:6px}.ev-meta-item{font-size:.63rem;padding:5px 9px}
+            .ev-fee{font-size:.75rem;padding:7px 14px}.ev-reg{font-size:.6rem}
+            .ticket .ev-num{position:relative;left:0;bottom:0;margin-bottom:8px}
+            .ticket-serial{font-size:.45rem}
+            .ticket-barcode{bottom:10px;right:10px}
+            .about-sec{padding:60px 16px}.about-box h2{font-size:1.1rem}.about-box p{font-size:.78rem;margin-bottom:28px}
+            .stats{gap:28px}.st-val{font-size:1.6rem}.st-lbl{font-size:.5rem}
+            .sched-sec{padding:60px 16px}.sched-hdr{margin-bottom:28px}.day-card{padding:18px}
+            .si{gap:10px;padding:11px 0}.si-time{font-size:.55rem;min-width:52px}.si-info h4{font-size:.78rem}
+            .footer{padding:36px 16px 18px}.ft-top{flex-direction:column;gap:24px;margin-bottom:24px}
+            .ft-cols{gap:20px;flex-wrap:wrap}.ft-bot{flex-direction:column;gap:5px}
+            .scroll-ind{bottom:14px}
+        }
+        @media(max-width:380px){
+            .hero-title{font-size:2.2rem;letter-spacing:3px}.circle-btn{width:110px;height:110px}.circle-center{width:64px;height:64px}
+        }
+    </style>
+</head>
+<body>
+    <div class="mob-nav" id="mobNav">
+        <button class="x-btn" onclick="closeMob()">&times;</button>
+        <a href="#home" onclick="closeMob()">Home</a><a href="#about" onclick="closeMob()">About</a><a href="#events" onclick="closeMob()">Events</a><a href="#schedule" onclick="closeMob()">Schedule</a>
+    </div>
+
+    <nav class="nav">
+        <img src="karunya_logo.png" alt="Karunya University" style="height:40px;width:auto">
+        <div class="nav-links"><a href="#home">Home</a><a href="#about">About</a><a href="#events">Events</a><a href="#schedule">Schedule</a></div>
+        <div style="display:flex;align-items:center;gap:16px"><span class="nav-dept">Division of CSE</span><img src="logo_mk.png" alt="MindKraft Logo" style="height:100px;width:auto;mix-blend-mode:screen"><button class="mob-btn" onclick="openMob()">MENU</button></div>
+    </nav>
+
+    <!-- HERO -->
+    <!-- Global background video -->
+    <video class="bg-video" autoplay muted loop playsinline><source src="bg-video.mp4" type="video/mp4"></video>
+
+    <section class="hero" id="home">
+        <div class="hero-tag">Division of Computer Science and Engineering</div>
+        <h1 class="hero-title">MINDKRAFT'26</h1>
+        <div class="hero-sub">7 Events &bull; 2 Days &bull; 27 &ndash; 28 March 2026</div>
+
+        <!-- Spinning circle button -->
+        <div class="circle-btn">
+            <div class="circle-text">
+                <svg viewBox="0 0 160 160">
+                    <defs>
+                        <path id="circlePath" d="M80,80 m-62,0 a62,62 0 1,1 124,0 a62,62 0 1,1 -124,0"/>
+                    </defs>
+                    <text><textPath href="#circlePath">MINDKRAFT'26 &bull; DEPT OF CSE &bull; </textPath></text>
+                </svg>
+            </div>
+            <a href="#events" class="circle-center"><span>REGISTER</span></a>
+        </div>
+
+        <img src="vr-girl.png" alt="" style="position:absolute;bottom:0;left:0;height:55%;width:auto;z-index:2;pointer-events:none;object-fit:contain;object-position:bottom left;mix-blend-mode:screen">
+        <img src="neon.jpg" alt="" style="position:absolute;bottom:0;right:5%;height:50%;width:auto;z-index:2;pointer-events:none;object-fit:contain;object-position:bottom right;mix-blend-mode:screen;mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,black 30%,transparent 70%);-webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,black 30%,transparent 70%)">
+        <div class="scroll-ind"><span>Scroll</span><div class="scroll-arr"></div></div>
+    </section>
+
+    <!-- MOBILE HERO (Meltdown-style poster) -->
+    <section class="mob-hero" id="mob-home">
+        <a href="#events" class="mh-cta">Explore Events &darr;</a>
+    </section>
+
+    <!-- EVENTS -->
+    <section class="events-sec" id="events">
+        <div class="ev-header"><div class="tag">Events</div><h2>Choose Your Event</h2></div>
+        <div class="ev-list">
+
+            <div class="ticket tk-crypto"><div class="ev-num">.01</div><div class="ticket-img" style="background-image:url('ev2-crypto.png')"></div><div class="ticket-perf"><div class="perf-dots"><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div></div></div><div class="ticket-info"><div class="ticket-serial">MK26-001</div><h3>Crypto Crime 2.0</h3><p class="ev-tagline">"Think Like a Hacker! It's All Connected!!"</p><div class="ev-meta"><div class="ev-meta-item">27 Mar '26</div><div class="ev-meta-item">10:30 AM</div><div class="ev-meta-item">ECE Gallery Hall</div></div><div class="ev-fee-row"><div class="ev-fee">&#8377; 50 / person</div><a href="https://forms.gle/T6sdBy6zD5syj3bm8" target="_blank" class="ev-reg">Register</a></div><div class="ticket-barcode"><div class="barcode-line" style="height:22px"></div><div class="barcode-line" style="height:28px"></div><div class="barcode-line" style="height:18px"></div><div class="barcode-line" style="height:26px"></div><div class="barcode-line" style="height:14px"></div><div class="barcode-line" style="height:28px"></div><div class="barcode-line" style="height:20px"></div><div class="barcode-line" style="height:28px"></div><div class="barcode-line" style="height:16px"></div><div class="barcode-line" style="height:24px"></div><div class="barcode-line" style="height:28px"></div><div class="barcode-line" style="height:18px"></div></div></div></div>
+
+            <div class="ticket tk-bot"><div class="ev-num">.02</div><div class="ticket-img" style="background-image:url('ev3-botathon.png')"></div><div class="ticket-perf"><div class="perf-dots"><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div></div></div><div class="ticket-info"><div class="ticket-serial">MK26-002</div><h3>Bot-A-Thon</h3><p class="ev-tagline">"Conversations, Engineered"</p><div class="ev-meta"><div class="ev-meta-item">27 Mar '26</div><div class="ev-meta-item">Team of 4</div><div class="ev-meta-item">Microsoft Lab, CSE</div></div><div class="ev-fee-row"><div class="ev-fee">&#8377; 200 / team</div><a href="https://forms.gle/TTF1chQxLicfdtaA6" target="_blank" class="ev-reg">Register</a></div><div class="ticket-barcode"><div class="barcode-line" style="height:18px"></div><div class="barcode-line" style="height:26px"></div><div class="barcode-line" style="height:22px"></div><div class="barcode-line" style="height:28px"></div><div class="barcode-line" style="height:16px"></div><div class="barcode-line" style="height:24px"></div><div class="barcode-line" style="height:28px"></div><div class="barcode-line" style="height:14px"></div><div class="barcode-line" style="height:20px"></div><div class="barcode-line" style="height:28px"></div><div class="barcode-line" style="height:18px"></div><div class="barcode-line" style="height:24px"></div></div></div></div>
+
+            <div class="ticket tk-gate"><div class="ev-num">.03</div><div class="ticket-img" style="background-image:url('ev4-lastgate.png')"></div><div class="ticket-perf"><div class="perf-dots"><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div></div></div><div class="ticket-info"><div class="ticket-serial">MK26-003</div><h3>The Last Gate</h3><p class="ev-tagline">"Hack Hawkins. Master Networks. Defeat Vecna."</p><div class="ev-meta"><div class="ev-meta-item">27 & 28 Mar '26</div><div class="ev-meta-item">Forenoon</div><div class="ev-meta-item">CSLH001</div></div><div class="ev-fee-row"><div class="ev-fee">&#8377; 100 / person</div><a href="https://forms.gle/HRgX5CurkN8BRTD4A" target="_blank" class="ev-reg">Register</a></div><div class="ticket-barcode"><div class="barcode-line" style="height:24px"></div><div class="barcode-line" style="height:16px"></div><div class="barcode-line" style="height:28px"></div><div class="barcode-line" style="height:20px"></div><div class="barcode-line" style="height:28px"></div><div class="barcode-line" style="height:14px"></div><div class="barcode-line" style="height:22px"></div><div class="barcode-line" style="height:28px"></div><div class="barcode-line" style="height:18px"></div><div class="barcode-line" style="height:26px"></div><div class="barcode-line" style="height:20px"></div><div class="barcode-line" style="height:28px"></div></div></div></div>
+
+            <div class="ticket tk-profile"><div class="ev-num">.04</div><div class="ticket-img" style="background-image:url('ev5-profile.png')"></div><div class="ticket-perf"><div class="perf-dots"><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div></div></div><div class="ticket-info"><div class="ticket-serial">MK26-004</div><h3>Profile Forge</h3><p class="ev-tagline">"Create a Fake Persona"</p><div class="ev-meta"><div class="ev-meta-item">28 Mar '26</div><div class="ev-meta-item">Forenoon</div><div class="ev-meta-item">CSLH 104</div></div><div class="ev-fee-row"><div class="ev-fee">&#8377; 100 / team</div><a href="https://forms.gle/VEzskCzC72BiDayn6" target="_blank" class="ev-reg">Register</a></div><div class="ticket-barcode"><div class="barcode-line" style="height:20px"></div><div class="barcode-line" style="height:28px"></div><div class="barcode-line" style="height:14px"></div><div class="barcode-line" style="height:24px"></div><div class="barcode-line" style="height:28px"></div><div class="barcode-line" style="height:18px"></div><div class="barcode-line" style="height:26px"></div><div class="barcode-line" style="height:16px"></div><div class="barcode-line" style="height:28px"></div><div class="barcode-line" style="height:22px"></div><div class="barcode-line" style="height:28px"></div><div class="barcode-line" style="height:20px"></div></div></div></div>
+
+            <div class="ticket tk-anime"><div class="ev-num">.05</div><div class="ticket-img" style="background-image:url('ev6-anime.png')"></div><div class="ticket-perf"><div class="perf-dots"><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div></div></div><div class="ticket-info"><div class="ticket-serial">MK26-005</div><h3>Anime AI Awakening</h3><p class="ev-tagline">"Code the Hero Within"</p><div class="ev-meta"><div class="ev-meta-item">27 & 28 Mar '26</div><div class="ev-meta-item">10:00 AM</div><div class="ev-meta-item">CTC</div></div><div class="ev-fee-row"><div class="ev-fee">&#8377; 150</div><a href="https://forms.gle/1RdKcfYvCLXzPcas5" target="_blank" class="ev-reg">Register</a></div><div class="ticket-barcode"><div class="barcode-line" style="height:16px"></div><div class="barcode-line" style="height:28px"></div><div class="barcode-line" style="height:22px"></div><div class="barcode-line" style="height:18px"></div><div class="barcode-line" style="height:28px"></div><div class="barcode-line" style="height:14px"></div><div class="barcode-line" style="height:26px"></div><div class="barcode-line" style="height:28px"></div><div class="barcode-line" style="height:20px"></div><div class="barcode-line" style="height:24px"></div><div class="barcode-line" style="height:28px"></div><div class="barcode-line" style="height:16px"></div></div></div></div>
+
+            <div class="ticket tk-iot"><div class="ev-num">.06</div><div class="ticket-img" style="background-image:url('ev7-iot.png')"></div><div class="ticket-perf"><div class="perf-dots"><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div></div></div><div class="ticket-info"><div class="ticket-serial">MK26-006</div><h3>IoT Inferno</h3><p class="ev-tagline">"Connect. Code. Conquer."</p><div class="ev-meta"><div class="ev-meta-item">27 Mar '26</div><div class="ev-meta-item">Afternoon</div><div class="ev-meta-item">IoT Lab</div></div><div class="ev-fee-row"><div class="ev-fee">&#8377; 150 / person</div><a href="https://forms.gle/94jJ95bYuuFRQUBM9" target="_blank" class="ev-reg">Register</a></div><div class="ticket-barcode"><div class="barcode-line" style="height:28px"></div><div class="barcode-line" style="height:18px"></div><div class="barcode-line" style="height:24px"></div><div class="barcode-line" style="height:14px"></div><div class="barcode-line" style="height:28px"></div><div class="barcode-line" style="height:20px"></div><div class="barcode-line" style="height:26px"></div><div class="barcode-line" style="height:16px"></div><div class="barcode-line" style="height:28px"></div><div class="barcode-line" style="height:22px"></div><div class="barcode-line" style="height:18px"></div><div class="barcode-line" style="height:28px"></div></div></div></div>
+
+            <div class="ticket tk-hashes"><div class="ev-num">.07</div><div class="ticket-img" style="background-image:url('ev1-hashes.png')"></div><div class="ticket-perf"><div class="perf-dots"><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div><div class="perf-dot"></div></div></div><div class="ticket-info"><div class="ticket-serial">MK26-007</div><h3>Hashes Over Roses 3.0</h3><p class="ev-tagline">"Decode the Magic. Capture the Flag"</p><div class="ev-meta"><div class="ev-meta-item">27 Mar '26</div><div class="ev-meta-item">10:30 AM - 4:30 PM</div><div class="ev-meta-item">IBM & Microsoft Lab</div></div><div class="ev-fee-row"><div class="ev-fee">&#8377; 75 / person</div><a href="https://forms.gle/y1vVEjJAszL8Maqn9" target="_blank" class="ev-reg">Register</a></div><div class="ticket-barcode"><div class="barcode-line" style="height:20px"></div><div class="barcode-line" style="height:28px"></div><div class="barcode-line" style="height:16px"></div><div class="barcode-line" style="height:28px"></div><div class="barcode-line" style="height:22px"></div><div class="barcode-line" style="height:28px"></div><div class="barcode-line" style="height:14px"></div><div class="barcode-line" style="height:24px"></div><div class="barcode-line" style="height:28px"></div><div class="barcode-line" style="height:18px"></div><div class="barcode-line" style="height:26px"></div><div class="barcode-line" style="height:20px"></div></div></div></div>
+
+        </div>
+    </section>
+
+    <section class="about-sec" id="about">
+        <div class="about-box rv"><div class="tag">About</div><h2>Where Technology Meets Creativity</h2><p>MINDKRAFT'26 is the annual technical fest organized by Karunya Institute of Technology and Sciences. The Department of Computer Science and Engineering is conducting 7 exciting events this edition, spanning cybersecurity, artificial intelligence, IoT, chatbot engineering, social engineering, and more. Join us on 27 &ndash; 28 March 2026 for two days of innovation, competition, and tech excellence.</p><div class="stats"><div><div class="st-val">7</div><div class="st-lbl">Events</div></div><div><div class="st-val">2</div><div class="st-lbl">Days</div></div><div><div class="st-val">27-28</div><div class="st-lbl">March '26</div></div></div></div>
+    </section>
+
+    <section class="sched-sec" id="schedule">
+        <div class="sched-hdr rv"><div class="tag">Schedule</div><h2>Two Days of Non-Stop Tech</h2></div>
+        <div class="sched-grid">
+            <div class="day-card rv"><div class="day-lbl">Day 01</div><div class="day-dt">27th March 2026</div><div class="si"><div class="si-time">10:00 AM</div><div class="si-info"><h4>Anime AI Awakening</h4><p>CTC</p></div></div><div class="si"><div class="si-time">10:30 AM</div><div class="si-info"><h4>Hashes Over Roses 3.0</h4><p>IBM & Microsoft Lab</p></div></div><div class="si"><div class="si-time">10:30 AM</div><div class="si-info"><h4>Crypto Crime 2.0</h4><p>ECE Gallery Hall</p></div></div><div class="si"><div class="si-time">FN</div><div class="si-info"><h4>The Last Gate</h4><p>CSLH001</p></div></div><div class="si"><div class="si-time">FN</div><div class="si-info"><h4>Bot-A-Thon</h4><p>Microsoft Lab</p></div></div><div class="si"><div class="si-time">PM</div><div class="si-info"><h4>IoT Inferno</h4><p>IoT Lab</p></div></div></div>
+            <div class="day-card rv"><div class="day-lbl">Day 02</div><div class="day-dt">28th March 2026</div><div class="si"><div class="si-time">10:00 AM</div><div class="si-info"><h4>Anime AI Awakening</h4><p>CTC &bull; Day 2</p></div></div><div class="si"><div class="si-time">FN</div><div class="si-info"><h4>The Last Gate</h4><p>CSLH001 &bull; Day 2</p></div></div><div class="si"><div class="si-time">FN</div><div class="si-info"><h4>Profile Forge</h4><p>CSLH 104</p></div></div></div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="ft-top"><div class="ft-brand"><div class="ft-logo">MINDKRAFT'26</div><p>Division of CSE, Karunya Institute of Technology and Sciences, Coimbatore.</p></div><div class="ft-cols"><div class="ft-col"><h4>Navigate</h4><ul><li><a href="#home">Home</a></li><li><a href="#about">About</a></li><li><a href="#events">Events</a></li><li><a href="#schedule">Schedule</a></li></ul></div><div class="ft-col"><h4>Events</h4><ul><li><a href="#events">Hashes Over Roses</a></li><li><a href="#events">Crypto Crime</a></li><li><a href="#events">Bot-A-Thon</a></li><li><a href="#events">The Last Gate</a></li><li><a href="#events">Profile Forge</a></li><li><a href="#events">Anime AI</a></li><li><a href="#events">IoT Inferno</a></li></ul></div></div></div>
+        <div class="ft-bot"><p>&copy; 2026 MINDKRAFT'26 &mdash; Division of CSE, Karunya Institute</p><p>Crafted by Dept of CSE</p></div>
+    </footer>
+
+    <script>
+    // Reveal on scroll
+    const obs=new IntersectionObserver(en=>{en.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on')})},{threshold:.1,rootMargin:'0px 0px -40px 0px'});
+    document.querySelectorAll('.rv,.ticket').forEach(el=>obs.observe(el));
+
+    // Smooth scroll
+    document.querySelectorAll('a[href^="#"]').forEach(a=>{a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth'})})});
+
+    // Mobile nav
+    function openMob(){document.getElementById('mobNav').classList.add('active');document.body.style.overflow='hidden'}
+    function closeMob(){document.getElementById('mobNav').classList.remove('active');document.body.style.overflow=''}
+
+    // Stat counter
+    document.querySelectorAll('.st-val').forEach(el=>{const io=new IntersectionObserver(en=>{en.forEach(e=>{if(!e.isIntersecting)return;const txt=el.textContent;if(txt.includes('-'))return;const target=parseInt(txt);if(isNaN(target))return;let cur=0;const step=Math.ceil(target/25);const t=setInterval(()=>{cur+=step;if(cur>=target){cur=target;clearInterval(t)}el.textContent=cur},45);io.unobserve(el)})},{threshold:.5});io.observe(el)});
+    </script>
+</body>
+</html>
